@@ -1,0 +1,33 @@
+# Deploy DistChat to Render Free (Web Service)
+
+services:
+  - type: web
+    name: distchat
+    runtime: node
+    plan: free
+    # Node version is pinned in package.json engines field
+    buildCommand: "npm ci"
+    startCommand: "npm start"
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "20.18.0"
+      - key: NODE_ENV
+        value: production
+      - key: INTERNAL_HOST
+        value: 127.0.0.1
+      - key: GATEWAY_PORT
+        value: "10000"   # Render injects PORT at runtime; 10000 is a safe default
+      - key: BROKER_PORT
+        value: "4100"
+    # The free tier spins down after 15 min without inbound traffic.
+    # Keep it warm with a free UptimeRobot monitor (5 min interval, no card).
+    # Broker state is written to ./data/broker-state.json (DATA_FILE). Note:
+    # Render's free filesystem is ephemeral, so use a persistent disk or an
+    # external database for durable storage across deploys.
+
+# Optional: Add a free Postgres if you want persistent history later
+# databases:
+#   - name: distchat-db
+#     plan: free
+#     postgresMajorVersion: 16

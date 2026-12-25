@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DistChat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f6feb'/%3E%3Cpath d='M18 22h28a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4H32l-8 6v-6h-6a4 4 0 0 1-4-4V26a4 4 0 0 1 4-4z' fill='none' stroke='white' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.4-.7L3 21l1.8-5.2A8 8 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg></span>
+    <span>DistChat</span>
+  </div>
+  <div class="top-actions">
+    <button id="chatsToggle" class="top-btn chats-toggle" type="button" aria-label="Open chats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Chats</span>
+      <span id="chatsBadge" class="badge" hidden></span>
+    </button>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="Switch theme"></button>
+  </div>
+</header>
+<main class="stage">
+  <aside class="chats" id="chatsPanel" aria-label="Chats">
+    <div class="chats-head">
+      <div class="chats-me" id="chatsMe" hidden>
+        <span class="avatar" id="meAvatar" aria-hidden="true"></span>
+        <div class="chats-me-info">
+          <b id="meName">You</b>
+          <span id="meStatus">Online</span>
+        </div>
+      </div>
+      <span class="chats-title" id="chatsTitle">Chats</span>
+      <button id="chatsClose" class="chats-close" type="button" aria-label="Close chats">✕</button>
+    </div>
+    <p class="chats-signed-out">Log in to see your friends, private chats and groups.</p>
+    <div class="chats-scroll" id="chatsScroll">
+      <div class="chats-section">
+        <div class="chats-section-head"><span>Direct</span><span id="directCount"></span></div>
+        <button id="friendsRow" class="chats-row friends-row" type="button">
+          <span class="chats-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+          <span class="chats-row-main">
+            <b>Friends</b>
+            <span id="friendsRowSub">Requests and people</span>
+          </span>
+          <span id="friendsBadge" class="badge" hidden></span>
+        </button>
+        <div id="dmList" class="chats-list"></div>
+      </div>
+      <div class="chats-section">
+        <div class="chats-section-head"><span>Groups</span><span id="groupsCount"></span></div>
+        <div id="groupList" class="chats-list"></div>
+        <button id="browseGroupsRow" class="chats-row browse-row" type="button">
+          <span class="chats-icon" aria-hidden="true">#</span>
+          <span class="chats-row-main">
+            <b>Browse groups</b>
+            <span>Request to join or use a passkey</span>
+          </span>
+        </button>
+        <button id="newGroupRow" class="chats-row browse-row" type="button">
+          <span class="chats-icon" aria-hidden="true">+</span>
+          <span class="chats-row-main">
+            <b>New group</b>
+            <span>Start one and invite people</span>
+          </span>
+        </button>
+      </div>
+    </div>
+    <div class="chats-foot">
+      <button id="signOutBtn" class="chats-signout" type="button">Sign out</button>
+      <button id="deleteAccountBtn" class="chats-signout chats-danger" type="button">Delete account…</button>
+    </div>
+  </aside>
+  <div id="chatsScrim" class="chats-scrim" hidden></div>
+  <section class="conversation" id="conversation" aria-label="Conversation">
+    <div id="welcomeView" class="welcome-view">
+      <div class="room-banner welcome-banner">
+        <span class="room-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.4-.7L3 21l1.8-5.2A8 8 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg></span>
+        <div class="room-heading">
+          <h1>Group chat, in sync.</h1>
+          <p>Log in or create an account to join the network.</p>
+        </div>
+      </div>
+      <form id="welcomeForm" class="welcome-form">
+        <div class="auth-tabs" role="tablist" aria-label="Account">
+          <button type="button" id="loginTab" class="auth-tab on" role="tab" aria-selected="true">Log in</button>
+          <button type="button" id="registerTab" class="auth-tab" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <div class="join-field">
+          <label class="field-label" for="name">Username</label>
+          <input id="name" name="username" placeholder="e.g. Asha" maxlength="20" required autocomplete="username" autocapitalize="none" spellcheck="false">
+        </div>
+        <div class="join-field">
+          <label class="field-label" for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="Password" maxlength="128" required autocomplete="current-password">
+        </div>
+        <p id="authError" class="auth-error" role="alert"></p>
+        <button type="submit" id="welcomeBtn">Log in</button>
+        <p class="join-note" id="authNote">Create an account once. Your username stays reserved, and your password is needed to use it again.</p>
+      </form>
+    </div>
+    <div id="friendsView" class="friends-view" hidden>
+      <div class="view-head">
+        <div class="view-heading">
+          <h1>Friends</h1>
+          <p id="friendsSub">Requests, friends and private chats</p>
+        </div>
+        <span id="friendsNotice" class="view-notice" role="status"></span>
+      </div>
+      <div class="view-scroll">
+        <div id="friendRequests" class="direct-section"></div>
+        <form id="addFriendForm" class="add-friend">
+          <input id="addFriendName" placeholder="Add someone by name" maxlength="20" aria-label="Add friend by name" autocomplete="off">
+          <button type="submit">Add friend</button>
+        </form>
+        <div class="direct-section">
+          <div class="direct-section-title">Friends <span id="friendsCount"></span></div>
+          <div id="friendsList" class="people-list"></div>
+        </div>
+        <div class="direct-section">
+          <div class="direct-section-title">Online now</div>
+          <div id="onlinePeopleList" class="people-list"></div>
+        </div>
+      </div>
+    </div>
+    <div id="browseView" class="join-view" hidden>
+      <div class="room-banner">
+        <span class="room-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.4-.7L3 21l1.8-5.2A8 8 0 0 1 3 11.5 8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5z"/></svg></span>
+        <div class="room-heading">
+          <h1>Group chat, in sync.</h1>
+          <p>Join with a passkey, or start your own.</p>
+        </div>
+        <span class="online-pill"><i></i><span id="joinOnline">0 online</span></span>
+      </div>
+      <div class="join-body">
+        <form id="join" hidden>
+          <span class="field-label" id="groupsLabel">Choose a group</span>
+          <div id="channelList" class="channel-list" role="listbox" aria-labelledby="groupsLabel"></div>
+          <div class="join-field">
+            <label class="field-label" for="joinPasskey">Group passkey</label>
+            <input id="joinPasskey" class="passkey-input" placeholder="From the group admin" aria-label="Group passkey" maxlength="24" autocomplete="off">
+          </div>
+          <div class="join-actions">
+            <button type="button" id="requestJoinBtn" class="join-request-btn">Request to join</button>
+            <button type="submit" id="joinBtn" class="join-passkey-btn">Join with passkey</button>
+          </div>
+          <p id="joinPending" class="join-pending" role="status" hidden></p>
+          <button type="button" id="cancelJoinBtn" class="join-cancel-btn" hidden>Cancel request</button>
+          <p class="join-note">Ask the admin to approve you, or join instantly with the group passkey.</p>
+        </form>
+        <p id="noGroups" class="no-groups" hidden>No groups yet. Start the first one below.</p>
+        <form id="createChannel">
+          <label class="field-label" for="newChannel">Start a new group</label>
+          <div class="create-row">
+            <span class="hash" aria-hidden="true">#</span>
+            <input id="newChannel" placeholder="e.g. design-team" aria-label="New group name" maxlength="24" autocomplete="off">
+            <button type="submit" id="createBtn">Create</button>
+          </div>
+        </form>
+        <p id="joinError" class="join-error" role="alert"></p>
+        <p class="join-note">Anyone signed in can ask to join a group. Its admin approves or declines, or you can join right away with the passkey.</p>
+      </div>
+    </div>
+    <div id="dmView" class="dm-view" hidden>
+      <div class="dm-head">
+        <button id="dmBackBtn" class="icon-btn dm-back" type="button" aria-label="Back to friends" title="Back to friends">‹</button>
+        <span id="dmAvatar" class="avatar" aria-hidden="true"></span>
+        <div class="dm-who">
+          <h1 id="dmWith">Friend</h1>
+          <span id="dmStatus">Offline</span>
+        </div>
+        <button id="dmShareBtn" class="dm-share-btn" type="button" hidden>Share group code</button>
+      </div>
+      <div id="dmLog" class="dm-log" aria-live="polite"></div>
+      <p id="dmStatusLine" class="dm-status-line" role="status"></p>
+      <form id="dmForm" class="dm-composer">
+        <input id="dmInput" placeholder="Message" maxlength="500" aria-label="Message" autocomplete="off">
+        <button id="dmSend" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button>
+      </form>
+      <div id="dmSharePop" class="dm-share-pop" role="dialog" aria-label="Share a group passkey" hidden></div>
+    </div>
+    <div id="chatView" class="chat-view" hidden>
+      <div class="chat-head">
+        <span class="room-avatar small" id="roomAvatar" aria-hidden="true">#</span>
+        <div class="chat-title">
+          <h1 id="roomTitle">#group</h1>
+          <span id="onlineLabel">0 online</span>
+        </div>
+        <button id="channelsBtn" type="button" title="Group settings">Group<span id="groupRequestBadge" class="badge" hidden></span></button>
+        <button id="leaveBtn" type="button">Leave</button>
+      </div>
+      <div class="online-strip">
+        <div class="avatar-stack" id="headPeople"></div>
+        <span id="onlineNames">Be the first to say hi</span>
+      </div>
+      <div class="chat-tools">
+        <div class="sort-control" role="group" aria-label="Sort messages">
+          <button type="button" class="sort-btn on" data-sort="new" aria-pressed="true" title="Broker sequence — total order">New</button>
+          <button type="button" class="sort-btn" data-sort="top" aria-pressed="false" title="Vote score">Top</button>
+          <button type="button" class="sort-btn" data-sort="clock" aria-pressed="false" title="Lamport logical clock">Clock</button>
+        </div>
+        <button id="newJump" class="new-jump" type="button" hidden></button>
+      </div>
+      <div id="pinnedBar" class="pinned-bar" aria-label="Pinned messages" hidden></div>
+      <div id="threadBar" class="thread-bar" hidden></div>
+      <div id="log" aria-live="polite"></div>
+      <div id="typing" aria-live="polite"></div>
+      <div id="statusLine" role="status"></div>
+      <div id="replyBar" class="reply-bar" hidden></div>
+      <form id="chat">
+        <input id="text" placeholder="Message" aria-label="Message" maxlength="500" autocomplete="off">
+        <button id="btn" type="submit" disabled aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button>
+      </form>
+    </div>
+  </section>
+  <section class="right" aria-label="Live view of what happens behind the scenes">
+    <div class="map-wrap">
+      <p class="map-caption"><i class="live-dot"></i> Live behind the scenes</p>
+      <div class="map" id="map">
+        <svg id="mapSvg" viewBox="0 0 620 500" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <g class="wires">
+          <path id="p-you-lb" d="M 86 250 H 126"/>
+          <path id="p-lb-1" d="M 234 250 C 266 250 266 120 298 120"/>
+          <path id="p-lb-2" d="M 234 250 H 298"/>
+          <path id="p-lb-3" d="M 234 250 C 266 250 266 380 298 380"/>
+          <path id="p-s1-broker" d="M 392 120 C 418 120 418 250 444 250"/>
+          <path id="p-s2-broker" d="M 392 250 H 444"/>
+          <path id="p-s3-broker" d="M 392 380 C 418 380 418 250 444 250"/>
+          <path id="p-broker-online" d="M 500 200 V 138"/>
+          <path id="p-broker-saved" d="M 500 300 V 362"/>
+        </g>
+        <g id="pulses"></g>
+      </svg>
+      <div class="map-node you" id="nodeYou" style="left:8.39%;top:50%">
+        <span class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+        <b class="node-label">You</b>
+        <span class="node-sub" id="youSub">visiting</span>
+      </div>
+      <div class="map-node lb" id="nodeLb" style="left:29.03%;top:50%">
+        <span class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg></span>
+        <b class="node-label">Load balancer</b>
+        <span class="node-sub" id="lbSub">taking turns</span>
+      </div>
+      <div class="map-node srv" id="nodeS1" style="left:55.65%;top:24%">
+        <span class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+        <b class="node-label">Server 1</b>
+        <span class="node-sub" id="s1Sub">—</span>
+      </div>
+      <div class="map-node srv" id="nodeS2" style="left:55.65%;top:50%">
+        <span class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+        <b class="node-label">Server 2</b>
+        <span class="node-sub" id="s2Sub">—</span>
+      </div>
+      <div class="map-node srv" id="nodeS3" style="left:55.65%;top:76%">
+        <span class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+        <b class="node-label">Server 3</b>
+        <span class="node-sub" id="s3Sub">—</span>
+      </div>
+      <div class="map-node broker" id="nodeBroker" style="left:80.65%;top:50%">
+        <span class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span>
+        <b class="node-label">Message order</b>
+        <span class="node-sub mono" id="brokerSub">—</span>
+      </div>
+      <div class="map-node sat" id="nodeOnline" style="left:80.65%;top:19%">
+        <span class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <b class="node-label">Who's online</b>
+        <span class="node-sub" id="onlineSub">0 online</span>
+      </div>
+      <div class="map-node sat" id="nodeSaved" style="left:80.65%;top:81%">
+        <span class="node-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+        <b class="node-label">Saved history</b>
+        <span class="node-sub" id="savedSub">—</span>
+      </div>
+      </div>
+    </div>
+    <section class="history" aria-label="System event history">
+      <div class="history-head">
+        <div class="history-title">
+          <span><i class="live-mini"></i> System history</span>
+          <span class="history-sub">Live trace · mapped to distributed systems concepts</span>
+        </div>
+        <div class="history-concepts" aria-label="Core distributed systems concepts used here">
+          <span class="concept" title="Round-robin load balancing: gateway spreads new clients across three chat servers">Load balancing</span>
+          <span class="concept" title="Replication: every message, vote and edit is fanned out to all three chat servers">Replication</span>
+          <span class="concept" title="Message passing: clients talk to replicas, replicas talk to the broker over WebSocket frames">Message passing</span>
+          <span class="concept" title="Total ordering: one broker assigns a single increasing seq to every event">Total order</span>
+          <span class="concept" title="Logical clocks: Lamport timestamps advance on send and on receive">Lamport clock</span>
+          <span class="concept" title="Vector clocks: per-session counters track happened-before and expose concurrent messages sent without seeing each other">Vector clock</span>
+          <span class="concept" title="Causal ordering: replies carry replyTo and their vector must dominate the parent before the broker accepts them">Causal order</span>
+          <span class="concept" title="Failure detection: gateway health probes watch each chat server">Health checks</span>
+          <span class="concept" title="Fault tolerance: if a replica dies, clients reconnect through the gateway to a surviving one">Failover</span>
+          <span class="concept" title="Naming: the broker keeps a replicated directory of groups and their creators">Naming</span>
+          <span class="concept" title="Persistence and recovery: sequenced state is saved to disk and restored across restarts">Persistence</span>
+        </div>
+      </div>
+      <ol id="historyLog" class="history-log"></ol>
+    </section>
+  </section>
+</main>
+<div id="profilePop" class="profile-pop" role="dialog" aria-label="Member profile" hidden></div>
+<div id="channelPop" class="profile-pop channel-pop" role="dialog" aria-label="Group settings" hidden>
+  <div class="pop-head"><b id="channelPopTitle">Group settings</b><span id="popHere"></span></div>
+  <div id="adminBox" class="admin-box" hidden></div>
+  <p id="channelPopHint" class="pop-hint"></p>
+</div>
+<div id="clockPop" class="profile-pop clock-pop" role="dialog" aria-label="Vector clock details" hidden></div>
+<div id="accountDeletePop" class="profile-pop account-delete-pop" role="dialog" aria-modal="true" aria-labelledby="accountDeleteTitle" hidden>
+  <div class="pop-head"><b id="accountDeleteTitle">Delete your account?</b><span>Permanent</span></div>
+  <p class="account-delete-copy">This cannot be undone. <b id="accountDeleteName">Your username</b> will be retired forever and you will be signed out on every device. Friends and private chats involving you are removed. Messages you wrote in groups stay for the remaining members, but any group where you are the last member is deleted.</p>
+  <form id="accountDeleteForm" class="account-delete-form">
+    <label class="field-label" for="accountDeletePassword">Confirm your current password</label>
+    <input id="accountDeletePassword" type="password" maxlength="128" autocomplete="current-password" placeholder="Current password" required>
+    <p id="accountDeleteError" class="auth-error" role="alert"></p>
+    <div class="account-delete-actions">
+      <button type="button" id="accountDeleteCancel" class="btn-quiet">Cancel</button>
+      <button type="submit" id="accountDeleteConfirm" class="account-delete-confirm">Delete account permanently</button>
+    </div>
+  </form>
+</div>
+<script src="/app.js" defer></script>
+</body>
+</html>
